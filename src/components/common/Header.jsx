@@ -1,7 +1,9 @@
 import React from "react";
 import { Link } from "react-router";
+import { useSelector } from "react-redux";
 
 export default function Header() {
+    let myData = useSelector((store) => store.counterStore.count);
     return (
         <div>
             <nav className="bg-neutral-primary w-full z-20 top-0 start-0 border-b border-default">
@@ -62,6 +64,9 @@ export default function Header() {
                                 >
                                     Cart (0)
                                 </Link>
+                            </li>
+                            <li>
+                                <button>Count {myData}</button>
                             </li>
                         </ul>
                     </div>
