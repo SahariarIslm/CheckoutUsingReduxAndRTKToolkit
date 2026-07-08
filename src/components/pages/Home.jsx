@@ -1,6 +1,7 @@
 import ProductCard from '../common/ProductCard'
 import axios from 'axios'
 import { useEffect,useState } from 'react'
+import { ToastContainer, toast } from 'react-toastify';
 
 export default function Home() {
   let [products, setProducts] = useState([])
@@ -28,6 +29,7 @@ export default function Home() {
           })
         }
       </div>
+      <ToastContainer />
     </section>
   ) 
 }

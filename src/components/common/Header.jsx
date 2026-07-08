@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 
 export default function Header() {
     let myData = useSelector((store) => store.counterStore.count);
+    let cartData = useSelector((store) => store.cartStore.cart);
     return (
         <div>
             <nav className="bg-neutral-primary w-full z-20 top-0 start-0 border-b border-default">
@@ -62,7 +63,7 @@ export default function Header() {
                                     to="/cart"
                                     className="block py-2 px-3 text-heading rounded hover:bg-neutral-tertiary md:hover:bg-transparent md:border-0 md:hover:text-fg-brand md:p-0 md:dark:hover:bg-transparent"
                                 >
-                                    Cart (0)
+                                    Cart ({cartData.length})
                                 </Link>
                             </li>
                             <li>
