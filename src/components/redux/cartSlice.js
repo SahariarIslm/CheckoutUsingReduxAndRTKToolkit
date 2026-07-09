@@ -18,13 +18,16 @@ export let cartSlice = createSlice(
                 localStorage.setItem('cart',JSON.stringify(state.cart))
             },
             changeQuantity: (state,reqData) => {
-                let {id, quantity} = reqData.payload;
-                state.cart = state.cart.map(item => {
-                    if (item.id === id) {
-                        return {...item, quantity};
+                let {id, qty} = reqData.payload;
+                state.cart = state.cart.filter((obj)=>
+                    {
+                        if(obj.id === id){
+                            obj.qty = qty;
+                        }
+                        return obj;
                     }
-                    return item;
-                });
+                )
+
                 localStorage.setItem('cart',JSON.stringify(state.cart))
             }
         }

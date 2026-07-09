@@ -1,6 +1,13 @@
 import React from 'react'
+import { useDispatch, useSelector } from "react-redux";
+import 'sweetalert2/src/sweetalert2.scss'
+import Swal from 'sweetalert2/dist/sweetalert2.js'
+import { deleteCart, changeQuantity } from '../redux/cartSlice'
 
 export default function Cart() {
+  
+  let cartData = useSelector((store) => store.cartStore.cart);
+  console.log("cartData", cartData);
   return (
     <div>
       <section className="bg-white py-8 antialiased md:py-16">
@@ -11,7 +18,21 @@ export default function Cart() {
           <div className="mt-6 sm:mt-8 md:gap-6 lg:flex lg:items-start xl:gap-8">
             <div className="mx-auto w-full flex-none lg:max-w-2xl xl:max-w-4xl">
               <div className="space-y-6">
-                <CartRow />
+                {
+                  cartData.length === 0 ? (
+                    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm md:p-6">
+                      <p className="text-base font-semibold text-gray-900">
+                        Your cart is empty
+                      </p>
+                    </div>
+                  ) : (
+                    cartData.map((cartObj, index) => {
+                      return (
+                        <CartRow key={index} cartObj={cartObj} />
+                      )
+                    })
+                  )
+                }
               </div>
             </div>
             <div className="mx-auto mt-6 max-w-4xl flex-1 space-y-6 lg:mt-0 lg:w-full">
@@ -133,15 +154,54 @@ export default function Cart() {
 }
 
 
-function CartRow() {
+function CartRow({ cartObj }) {
+
+  const dispatch = useDispatch();
+  let { id } = cartObj;
+
+  let removeFromCartItem = () => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        dispatch(deleteCart({id}))
+        Swal.fire({
+          title: "Deleted!",
+          text: "Your file has been deleted.",
+          icon: "success"
+        });
+      }
+    });
+  }
+
+  let changeQuantityInCart = (type) => {
+    let finalQty;
+    if (type === "+") {
+      finalQty = cartObj.qty + 1;
+    } else if (type === "-") {
+      if (cartObj.qty>1) {
+        finalQty = cartObj.qty - 1;
+      }else{
+        finalQty = 1;
+      }
+    }
+    dispatch(changeQuantity({ id: cartObj.id, qty: finalQty }));
+  }
+
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm md:p-6">
       <div className="space-y-4 md:flex md:items-center md:justify-between md:gap-6 md:space-y-0">
         <a href="#" className="shrink-0 md:order-1">
           <img
             className="h-20 w-20"
-            src="https://flowbite.s3.amazonaws.com/blocks/e-commerce/imac-front.svg"
-            alt="imac image"
+            src={cartObj.image}
+            alt={cartObj.name}
           />
         </a>
         <label htmlFor="counter-input" className="sr-only">
@@ -154,6 +214,7 @@ function CartRow() {
               id="decrement-button"
               data-input-counter-decrement="counter-input"
               className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-gray-100 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-100"
+              onClick={() => changeQuantityInCart("-")}
             >
               <svg
                 className="h-2.5 w-2.5 text-gray-900"
@@ -173,15 +234,15 @@ function CartRow() {
             </button>
             <input
               type="text"
-              id="counter-input"
               data-input-counter=""
               className="w-10 shrink-0 border-0 bg-transparent text-center text-sm font-medium text-gray-900 focus:outline-none focus:ring-0"
               placeholder=""
-              defaultValue={2}
+              value={cartObj.qty}
               required=""
             />
             <button
               type="button"
+              onClick={() => changeQuantityInCart("+")}
               id="increment-button"
               data-input-counter-increment="counter-input"
               className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-gray-100 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-100"
@@ -205,7 +266,7 @@ function CartRow() {
           </div>
           <div className="text-end md:order-4 md:w-32">
             <p className="text-base font-bold text-gray-900">
-              $1,499
+              ${(cartObj.qty * cartObj.price).toFixed(2)}
             </p>
           </div>
         </div>
@@ -214,9 +275,7 @@ function CartRow() {
             href="#"
             className="text-base font-medium text-gray-900 hover:underline"
           >
-            PC system All in One APPLE iMac (2023) mqrq3ro/a, Apple M3,
-            24" Retina 4.5K, 8GB, SSD 256GB, 10-core GPU, Keyboard layout
-            INT
+            {cartObj.title}
           </a>
           <div className="flex items-center gap-4">
             <button
@@ -245,6 +304,7 @@ function CartRow() {
             <button
               type="button"
               className="inline-flex items-center text-sm font-medium text-red-600 hover:underline"
+              onClick={removeFromCartItem}
             >
               <svg
                 className="me-1.5 h-5 w-5"
