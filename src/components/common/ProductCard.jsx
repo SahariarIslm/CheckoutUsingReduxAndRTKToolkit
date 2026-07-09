@@ -2,6 +2,7 @@ import { useDispatch } from "react-redux";
 import { addToCart,deleteCart } from "../redux/cartSlice";
 import { toast } from 'react-toastify';
 import { useSelector } from "react-redux";
+import Swal from 'sweetalert2/dist/sweetalert2.js'
 
 export default function ProductCard({product}) {
 
@@ -22,8 +23,26 @@ export default function ProductCard({product}) {
     toast.success('Item added to cart!')
   }
   let removeFromCartItem = () => {
-    dispatch(deleteCart({id}))
-    toast.error('Item removed from cart!')
+
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        dispatch(deleteCart({id}))
+        Swal.fire({
+          title: "Deleted!",
+          text: "Your file has been deleted.",
+          icon: "success"
+        });
+      }
+    });
+
   }
 
   let cartItems = useSelector((store) => store.cartStore.cart);

@@ -1,7 +1,8 @@
 import ProductCard from '../common/ProductCard'
 import axios from 'axios'
 import { useEffect,useState } from 'react'
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
+import 'sweetalert2/src/sweetalert2.scss'
 
 export default function Home() {
   let [products, setProducts] = useState([])
