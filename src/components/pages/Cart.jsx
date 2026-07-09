@@ -7,7 +7,9 @@ import { deleteCart, changeQuantity } from '../redux/cartSlice'
 export default function Cart() {
   
   let cartData = useSelector((store) => store.cartStore.cart);
-  console.log("cartData", cartData);
+  
+  let total = cartData.reduce((total, obj) => total + (obj.qty * obj.price), 0);
+  let tax = (total * 15) / 100;
   return (
     <div>
       <section className="bg-white py-8 antialiased md:py-16">
@@ -47,31 +49,16 @@ export default function Cart() {
                         Original price
                       </dt>
                       <dd className="text-base font-medium text-gray-900">
-                        $7,592.00
+                        ${total.toFixed(2)}
                       </dd>
                     </dl>
-                    <dl className="flex items-center justify-between gap-4">
-                      <dt className="text-base font-normal text-gray-500">
-                        Savings
-                      </dt>
-                      <dd className="text-base font-medium text-green-600">
-                        -$299.00
-                      </dd>
-                    </dl>
-                    <dl className="flex items-center justify-between gap-4">
-                      <dt className="text-base font-normal text-gray-500">
-                        Store Pickup
-                      </dt>
-                      <dd className="text-base font-medium text-gray-900">
-                        $99
-                      </dd>
-                    </dl>
+
                     <dl className="flex items-center justify-between gap-4">
                       <dt className="text-base font-normal text-gray-500">
                         Tax
                       </dt>
                       <dd className="text-base font-medium text-gray-900">
-                        $799
+                        ${tax.toFixed(2)}
                       </dd>
                     </dl>
                   </div>
@@ -80,7 +67,7 @@ export default function Cart() {
                       Total
                     </dt>
                     <dd className="text-base font-bold text-gray-900">
-                      $8,191.00
+                      ${(total + tax).toFixed(2)}
                     </dd>
                   </dl>
                 </div>
